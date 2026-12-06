@@ -1,74 +1,1395 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Pribadi Saya</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Modul Geografi (IPAS) Kelas V SD/MI - Flipbook Interaktif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --green-dark: #1b5e20;
+      --green-main: #2e7d32;
+      --green-light: #4caf50;
+      --yellow-accent: #fbc02d;
+      --lime-accent: #cddc39;
+      --paper-bg: #edf2e4;
+      --paper-edge: #dce5ce;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      /* Latar meja kayu lembut bergaya FlipBuilder */
+      background: radial-gradient(circle at center, #3a4a3d 0%, #1e2820 100%);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-serif-book {
+      font-family: 'Merriweather', serif;
+    }
+
+    /* Kontainer buku dengan efek perspektif 3D */
+    .book-viewport {
+      perspective: 2200px;
+      transition: transform 0.25s ease;
+    }
+
+    .book-spread {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      transform-style: preserve-3d;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animasi membalik halaman */
+    .flip-next {
+      animation: flipNextAnim 0.42s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .flip-prev {
+      animation: flipPrevAnim 0.42s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    @keyframes flipNextAnim {
+      0% { opacity: 0.4; transform: rotateY(-14deg) scale(0.98); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    @keyframes flipPrevAnim {
+      0% { opacity: 0.4; transform: rotateY(14deg) scale(0.98); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    /* Gaya halaman buku */
+    .book-page {
+      background-color: var(--paper-bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Efek bayangan lipatan tengah buku (spine shadow) */
+    .page-left {
+      border-radius: 6px 0 0 6px;
+      border-right: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .page-left::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 36px;
+      height: 100%;
+      background: linear-gradient(to left, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 45%, transparent);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .page-right {
+      border-radius: 0 6px 6px 0;
+    }
+    .page-right::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.04) 45%, transparent);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Di layar mobile, satu halaman penuh membulat semua sudut */
+    @media (max-width: 900px) {
+      .page-left, .page-right {
+        border-radius: 10px;
+        border-right: none;
+      }
+      .page-left::after, .page-right::before {
+        display: none;
+      }
+    }
+
+    /* Scrollbar halus di dalam halaman jika konten panjang */
+    .page-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #81c784 transparent;
+      user-select: text;
+    }
+    .page-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .page-scroll::-webkit-scrollbar-thumb {
+      background-color: #81c784;
+      border-radius: 999px;
+    }
+
+    /* Lingkaran nomor halaman berbingkai oranye bergaya contoh */
+    .page-num-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 0 2px #fde68a, 0 2px 5px rgba(0,0,0,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: #1b5e20;
+      z-index: 15;
+    }
+
+    /* Garis titik-titik Daftar Isi */
+    .toc-dots {
+      flex-grow: 1;
+      border-bottom: 2px dotted #6b7280;
+      margin: 0 8px 4px 8px;
+    }
+
+    /* Mode cetak (Print / Simpan PDF) */
+    @media print {
+      body {
+        background: #fff !important;
+      }
+      #topbar, #toolbar, #nav-left, #nav-right, #toc-drawer, #video-modal, #author-modal, #toast {
+        display: none !important;
+      }
+      .book-viewport {
+        transform: none !important;
+      }
+    }
+  </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <h2>Selamat Datang di Website Pribadi</h2>
-            <h1>EVAN PESIK</h1>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Beranda</a></li>
-                <li><a href="about.html" class="active">Tentang</a></li>
-                <li><a href="portfolio.html">Portfolio</a></li>
-                <li><a href="articles.html">Artikel</a></li>
-                <li><a href="contact.html">Kontak</a></li>
-            </ul>
-        </nav>
-    </header>
-    <div class="image">
-        <img src="evan.jpg" alt="About Me Image">
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
+
+  <!-- Header Minimalis Atas -->
+  <header id="topbar" class="w-full px-4 py-2.5 bg-black/35 backdrop-blur-md border-b border-white/10 flex items-center justify-between text-white z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-700 flex items-center justify-center shadow">
+        <i class="fa-solid fa-earth-asia text-amber-300 text-sm"></i>
+      </div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-wide leading-tight">E-MODUL GEOGRAFI (IPAS) KELAS V</h1>
+        <p class="text-[11px] text-emerald-200/90 hidden sm:block">Fase C SD/MI • Pendekatan Kontekstual</p>
+      </div>
     </div>
 
+    <div class="flex items-center gap-2">
+      <button onclick="openAuthorModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition flex items-center gap-1.5" title="Ubah Nama Penyusun di Sampul">
+        <i class="fa-solid fa-pen-to-square text-amber-300"></i>
+        <span class="hidden sm:inline">Edit Penyusun</span>
+      </button>
+      <button onclick="window.print()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition flex items-center gap-1.5 shadow" title="Cetak atau Simpan sebagai PDF">
+        <i class="fa-solid fa-print"></i>
+        <span class="hidden sm:inline">Cetak / PDF</span>
+      </button>
+    </div>
+  </header>
 
-    <section class="skills">
-        <h2 class="section-title">Skill</h2>
-        <div class="skills-container">
-            <div class="skill-category">
-                <div class="skill-items">
-                    <div class="skill-item">
-                        <span class="skill-name">Masih dalam pengembangan</span>
-                        <div class="skill-bar">
-                            <div class="skill-progress" style="width: 90%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            </div>
-        </div>
-    </section>
+  <!-- Area Utama Buku Flipbook -->
+  <main class="relative flex-1 flex items-center justify-center px-2 sm:px-12 py-3 sm:py-5 overflow-hidden">
 
-    <footer>
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>Quick Links</h3>
-                <ul>
-                    <li><a href="index.html">Beranda</a></li>
-                    <li><a href="about.html">Tentang</a></li>
-                    <li><a href="portfolio.html">Portfolio</a></li>
-                    <li><a href="articles.html">Artikel</a></li>
-                    <li><a href="contact.html">Kontak</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h3>Connect</h3>
-                <div class="social-icons">
- 
-                    <a href="https://www.instagram.com/vnzfrmnn_/?igsh=c3NzeXQyOXVpYzBs#"><i class="fab fa-instagram"></i></a>
-                   
-                </div>
-            </div>
+    <!-- Tombol Panah Kiri Besar -->
+    <button id="nav-left" onclick="prevPage()" aria-label="Halaman Sebelumnya"
+      class="fixed sm:absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-14 sm:w-12 sm:h-20 rounded-xl bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition backdrop-blur-sm border border-white/15 shadow-lg disabled:opacity-25 disabled:cursor-not-allowed">
+      <i class="fa-solid fa-chevron-left text-lg sm:text-2xl"></i>
+    </button>
+
+    <!-- Viewport Buku -->
+    <div id="book-viewport" class="book-viewport w-full max-w-[1040px] flex justify-center">
+      <div id="book-spread" class="book-spread w-full">
+        <!-- Halaman dirender secara dinamis oleh JavaScript -->
+      </div>
+    </div>
+
+    <!-- Tombol Panah Kanan Besar -->
+    <button id="nav-right" onclick="nextPage()" aria-label="Halaman Berikutnya"
+      class="fixed sm:absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-14 sm:w-12 sm:h-20 rounded-xl bg-black/35 hover:bg-black/60 text-white flex items-center justify-center transition backdrop-blur-sm border border-white/15 shadow-lg disabled:opacity-25 disabled:cursor-not-allowed">
+      <i class="fa-solid fa-chevron-right text-lg sm:text-2xl"></i>
+    </button>
+  </main>
+
+  <!-- Toolbar Bawah Bergaya FlipBuilder -->
+  <footer id="toolbar" class="w-full px-3 py-2 bg-black/50 backdrop-blur-md border-t border-white/10 text-white z-30">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Kiri: Daftar Isi Cepat -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleTocDrawer()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-emerald-600 text-xs font-medium transition flex items-center gap-1.5" title="Buka Daftar Isi Cepat">
+          <i class="fa-solid fa-list-ul text-amber-300"></i>
+          <span>Daftar Isi</span>
+        </button>
+      </div>
+
+      <!-- Tengah: Navigasi Halaman -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <button onclick="goToPage(0)" class="p-2 rounded-lg hover:bg-white/15 transition" title="Halaman Pertama (Sampul)">
+          <i class="fa-solid fa-backward-step text-xs sm:text-sm"></i>
+        </button>
+        <button onclick="prevPage()" class="p-2 rounded-lg hover:bg-white/15 transition" title="Halaman Sebelumnya">
+          <i class="fa-solid fa-caret-left text-base"></i>
+        </button>
+
+        <div class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15">
+          <input id="page-jump-input" type="text" value="1" aria-label="Nomor Halaman"
+            class="w-10 bg-transparent text-center text-xs sm:text-sm font-bold text-amber-300 focus:outline-none"
+            onkeydown="if(event.key==='Enter') jumpFromInput()" />
+          <span class="text-xs text-white/60">/</span>
+          <span id="total-pages-label" class="text-xs sm:text-sm text-white/80 font-medium">22</span>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2025 Evan</p>
+
+        <button onclick="nextPage()" class="p-2 rounded-lg hover:bg-white/15 transition" title="Halaman Berikutnya">
+          <i class="fa-solid fa-caret-right text-base"></i>
+        </button>
+        <button onclick="goToPage(pages.length - 1)" class="p-2 rounded-lg hover:bg-white/15 transition" title="Halaman Terakhir">
+          <i class="fa-solid fa-forward-step text-xs sm:text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Kanan: Zoom & Layar Penuh -->
+      <div class="flex items-center gap-1">
+        <button onclick="changeZoom(-0.1)" class="p-2 rounded-lg hover:bg-white/15 transition" title="Perkecil (Zoom Out)">
+          <i class="fa-solid fa-magnifying-glass-minus text-xs sm:text-sm"></i>
+        </button>
+        <span id="zoom-label" class="text-xs font-semibold w-10 text-center hidden sm:inline-block">100%</span>
+        <button onclick="changeZoom(0.1)" class="p-2 rounded-lg hover:bg-white/15 transition" title="Perbesar (Zoom In)">
+          <i class="fa-solid fa-magnifying-glass-plus text-xs sm:text-sm"></i>
+        </button>
+        <button onclick="toggleFullscreen()" class="p-2 rounded-lg hover:bg-white/15 transition ml-1" title="Layar Penuh">
+          <i id="fs-icon" class="fa-solid fa-expand text-xs sm:text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Drawer Daftar Isi Cepat -->
+  <div id="toc-drawer" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex justify-start" onclick="if(event.target===this) toggleTocDrawer()">
+    <div class="w-80 max-w-[85vw] bg-[#edf2e4] h-full shadow-2xl flex flex-col border-r-4 border-emerald-700">
+      <div class="p-4 bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-amber-300"></i>
+          <h2 class="font-bold text-sm">Daftar Isi Cepat</h2>
         </div>
-    </footer>
+        <button onclick="toggleTocDrawer()" class="p-1.5 rounded-lg hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="toc-drawer-list" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <!-- Diisi oleh JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pemutar / Panduan Video Interaktif -->
+  <div id="video-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeVideoModal()">
+    <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border-2 border-emerald-600">
+      <div class="bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] px-5 py-3.5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-youtube text-amber-300 text-xl"></i>
+          <h3 id="video-modal-title" class="font-bold text-sm sm:text-base">Video Pembelajaran</h3>
+        </div>
+        <button onclick="closeVideoModal()" class="p-1.5 rounded-lg hover:bg-white/20">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="video-modal-body" class="p-5 space-y-4">
+        <!-- Konten storyboard video + tombol buka YouTube -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Nama Penyusun -->
+  <div id="author-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAuthorModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border-2 border-emerald-600 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="font-bold text-emerald-900 flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-emerald-600"></i> Identitas Sampul E-Modul
+        </h3>
+        <button onclick="closeAuthorModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Penyusun</label>
+          <input id="input-author-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="TIM PENYUSUN E-MODUL" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Instansi / Sekolah (di Logo)</label>
+          <input id="input-school-name" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="SD / MI" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAuthorModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium">Batal</button>
+        <button onclick="saveAuthorInfo()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-emerald-900 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 border border-amber-400/50">
+    Pesan notifikasi
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let authorName = "TIM PENYUSUN E-MODUL";
+    let schoolBadge = "SD / MI";
+    let currentPage = 0; // Indeks halaman aktif (0 = Sampul)
+    let zoomLevel = 1.0;
+
+    // Menyimpan jawaban siswa agar tidak hilang saat membalik halaman
+    const quizAnswers = {};
+    const quizSubmitted = {};
+
+    // =========================================================================
+    // DATA KUIS INTERAKTIF (LATIHAN 1, 2, 3 & EVALUASI AKHIR 10 SOAL)
+    // =========================================================================
+    const quizzes = {
+      latihan1: [
+        {
+          q: "Secara geografis, Indonesia terletak di antara dua benua, yaitu...",
+          options: ["Benua Asia dan Benua Afrika", "Benua Asia dan Benua Australia", "Benua Amerika dan Benua Eropa", "Benua Australia dan Benua Antartika"],
+          ans: 1,
+          exp: "Indonesia diapit oleh Benua Asia di sebelah barat laut dan Benua Australia di sebelah tenggara."
+        },
+        {
+          q: "Komponen peta yang berfungsi menjelaskan arti simbol-simbol pada peta disebut...",
+          options: ["Skala", "Inset", "Legenda", "Mata Angin"],
+          ans: 2,
+          exp: "Legenda berisi keterangan arti simbol seperti gunung, sungai, ibu kota, dan jalan."
+        },
+        {
+          q: "Pulau Sulawesi, Bali, dan Kalimantan Selatan termasuk ke dalam zona waktu...",
+          options: ["WIB (Waktu Indonesia Barat)", "WITA (Waktu Indonesia Tengah)", "WIT (Waktu Indonesia Timur)", "GMT"],
+          ans: 1,
+          exp: "Sulawesi, Bali, NTB, NTT, serta Kalimantan Selatan, Timur, dan Utara masuk zona WITA (UTC+8)."
+        }
+      ],
+      latihan2: [
+        {
+          q: "Indonesia disebut sebagai negara maritim karena...",
+          options: ["Sebagian besar penduduknya bertani padi", "Memiliki wilayah laut yang sangat luas dan ribuan pulau", "Memiliki banyak gunung berapi aktif", "Terletak di daerah beriklim dingin"],
+          ans: 1,
+          exp: "Negara maritim adalah negara yang memiliki wilayah perairan/laut lebih luas daripada daratannya."
+        },
+        {
+          q: "Berikut ini yang merupakan contoh hasil utama negara agraris di Indonesia adalah...",
+          options: ["Ikan tuna dan rumput laut", "Garam dan mutiara", "Padi, jagung, kopi, dan teh", "Minyak bumi dan gas alam"],
+          ans: 2,
+          exp: "Negara agraris unggul di bidang pertanian dan perkebunan seperti padi, jagung, kopi, dan teh."
+        },
+        {
+          q: "Mata pencaharian penduduk yang tinggal di daerah pesisir pantai umumnya adalah...",
+          options: ["Nelayan dan petambak garam", "Petani teh dan pemetik stroberi", "Penambang batu bara", "Peternak sapi perah pegunungan"],
+          ans: 0,
+          exp: "Wilayah pesisir kaya sumber daya laut sehingga cocok untuk nelayan, budidaya ikan, dan tambak garam."
+        }
+      ],
+      latihan3: [
+        {
+          q: "Garis khayal yang memisahkan persebaran fauna tipe Asiatis (barat) dan Peralihan (tengah) adalah...",
+          options: ["Garis Khatulistiwa", "Garis Wallace", "Garis Weber", "Garis Bujur"],
+          ans: 1,
+          exp: "Garis Wallace memisahkan fauna tipe Asiatis (Sumatera, Jawa, Kalimantan) dengan tipe Peralihan (Sulawesi, Nusa Tenggara)."
+        },
+        {
+          q: "Komodo, Anoa, dan Babirusa merupakan contoh fauna khas Indonesia tipe...",
+          options: ["Asiatis", "Peralihan (Endemik)", "Australis", "Eropa"],
+          ans: 1,
+          exp: "Komodo (NTT), Anoa, dan Babirusa (Sulawesi) adalah hewan endemik wilayah Peralihan."
+        },
+        {
+          q: "Contoh sumber daya alam yang tidak dapat diperbarui adalah...",
+          options: ["Air, angin, dan sinar matahari", "Hutan, ikan, dan hewan ternak", "Minyak bumi, batu bara, dan emas", "Tanah subur dan tumbuhan"],
+          ans: 2,
+          exp: "Barang tambang seperti minyak bumi, batu bara, dan emas membutuhkan jutaan tahun untuk terbentuk kembali."
+        }
+      ],
+      evaluasi: [
+        { q: "Letak astronomis wilayah Indonesia adalah...", options: ["6°LU–11°LS dan 95°BT–141°BT", "6°LS–11°LU dan 95°BB–141°BB", "11°LU–6°LS dan 95°BT–141°BT", "0°LU–11°LS dan 90°BT–140°BT"], ans: 0 },
+        { q: "Dua samudra yang mengapit wilayah Indonesia adalah...", options: ["Samudra Atlantik dan Hindia", "Samudra Hindia dan Pasifik", "Samudra Pasifik dan Arktik", "Samudra Atlantik dan Pasifik"], ans: 1 },
+        { q: "Perbandingan jarak pada peta dengan jarak sebenarnya di permukaan bumi disebut...", options: ["Judul Peta", "Orientasi", "Skala Peta", "Simbol"], ans: 2 },
+        { q: "Jika di Jakarta (WIB) pukul 07.00, maka di Jayapura (WIT) menunjukkan pukul...", options: ["06.00 WIT", "08.00 WIT", "09.00 WIT", "10.00 WIT"], ans: 2 },
+        { q: "Indonesia memiliki tanah yang subur dan cocok untuk pertanian karena banyak terdapat...", options: ["Gurun pasir", "Gunung berapi aktif", "Padang salju", "Danau es"], ans: 1 },
+        { q: "Salah satu keuntungan letak geografis Indonesia bagi bidang ekonomi adalah...", options: ["Menjadi jalur perdagangan internasional yang strategis", "Sering terjadi badai salju", "Sulit melakukan ekspor impor", "Hanya memiliki satu jenis mata pencaharian"], ans: 0 },
+        { q: "Harimau Sumatera, Orangutan, dan Badak Bercula Satu termasuk fauna tipe...", options: ["Australis", "Peralihan", "Asiatis", "Artik"], ans: 2 },
+        { q: "Burung Cenderawasih dan Kanguru Pohon berasal dari wilayah Indonesia bagian...", options: ["Barat (Asiatis)", "Tengah (Peralihan)", "Timur (Australis)", "Utara"], ans: 2 },
+        { q: "Upaya pelestarian hutan yang gundul dengan menanam kembali pohon disebut...", options: ["Erosi", "Reboisasi", "Abrasi", "Transmigrasi"], ans: 1 },
+        { q: "Sikap yang tepat dalam memanfaatkan sumber daya alam di sekitar kita adalah...", options: ["Menangkap ikan menggunakan bom ikan", "Membuang sampah plastik ke sungai", "Menghemat penggunaan air dan listrik", "Menebang pohon secara liar"], ans: 2 }
+      ]
+    };
+
+    // =========================================================================
+    // DATA VIDEO PEMBELAJARAN (MODAL INTERAKTIF)
+    // =========================================================================
+    const videos = {
+      video1: {
+        title: "Video 1: Membaca Peta & Letak Geografis Indonesia",
+        duration: "05:30",
+        topic: "Komponen Peta, 2 Benua, 2 Samudra, dan Pembagian Zona Waktu",
+        points: [
+          "Mengenal 6 komponen utama peta: Judul, Skala, Mata Angin, Simbol, Legenda, dan Garis Astronomis.",
+          "Visualisasi posisi silang Indonesia di antara Benua Asia & Australia serta Samudra Hindia & Pasifik.",
+          "Cara mudah menghitung perbedaan waktu antara WIB, WITA (+1 jam), dan WIT (+2 jam)."
+        ],
+        ytQuery: "https://www.youtube.com/results?search_query=IPAS+kelas+5+letak+geografis+indonesia+dan+peta"
+      },
+      video2: {
+        title: "Video 2: Potensi Indonesia sebagai Negara Maritim & Agraris",
+        duration: "06:15",
+        topic: "Kekayaan Laut Nusantara dan Kesuburan Tanah Pertanian",
+        points: [
+          "Mengapa 2/3 wilayah Indonesia berupa lautan dan memiliki lebih dari 17.000 pulau.",
+          "Mengenal jalur pelayaran dunia (ALKI) dan keragaman hasil laut Indonesia.",
+          "Hubungan iklim tropis dan abu vulkanik gunung berapi terhadap kesuburan lahan pertanian."
+        ],
+        ytQuery: "https://www.youtube.com/results?search_query=IPAS+kelas+5+negara+maritim+dan+agraris+indonesia"
+      },
+      video3: {
+        title: "Video 3: Persebaran Flora, Fauna & Kekayaan Alam Indonesia",
+        duration: "07:00",
+        topic: "Garis Wallace, Garis Weber, dan Pelestarian SDA",
+        points: [
+          "Mengamati perbedaan ciri hewan Asiatis (bertubuh besar), Peralihan (endemik), dan Australis (berkantung/burung warna-warni).",
+          "Membedakan SDA hayati, nonhayati, dapat diperbarui, dan tidak dapat diperbarui.",
+          "Aksi nyata siswa kelas 5 SD dalam menjaga kelestarian alam di rumah dan sekolah."
+        ],
+        ytQuery: "https://www.youtube.com/results?search_query=IPAS+kelas+5+persebaran+flora+dan+fauna+indonesia"
+      }
+    };
+
+    // =========================================================================
+    // DAFTAR ISI (UNTUK HALAMAN iii & DRAWER CEPAT)
+    // =========================================================================
+    const tocItems = [
+      { label: "Halaman Sampul (Cover)", pageNum: "i", index: 0 },
+      { label: "Kata Pengantar", pageNum: "ii", index: 1 },
+      { label: "Daftar Isi", pageNum: "iii", index: 2 },
+      { label: "Petunjuk Penggunaan E-Modul", pageNum: "iv", index: 3 },
+      { label: "Capaian & Tujuan Pembelajaran", pageNum: "v", index: 4 },
+      { label: "Langkah Belajar & Petunjuk Latihan", pageNum: "vi", index: 5 },
+      { label: "Kegiatan 1: Membaca Peta & Letak Geografis", pageNum: "1", index: 6, bold: true },
+      { label: "   • Letak Geografis, Astronomis & Waktu", pageNum: "2", index: 7 },
+      { label: "   • Video 1 & Contoh Soal 1", pageNum: "3", index: 8 },
+      { label: "   • Latihan 1 Interaktif", pageNum: "4", index: 9 },
+      { label: "Kegiatan 2: Negara Maritim & Agraris", pageNum: "5", index: 10, bold: true },
+      { label: "   • Pengaruh Maritim-Agraris & Video 2", pageNum: "6", index: 11 },
+      { label: "   • Contoh Soal 2 & Latihan 2 Interaktif", pageNum: "7", index: 12 },
+      { label: "Kegiatan 3: Kekayaan Alam & Hayati", pageNum: "8", index: 13, bold: true },
+      { label: "   • Sumber Daya Alam & Pelestarian", pageNum: "9", index: 14 },
+      { label: "   • Video 3 & Contoh Soal 3", pageNum: "10", index: 15 },
+      { label: "   • Latihan 3 Interaktif", pageNum: "11", index: 16 },
+      { label: "Rangkuman Materi", pageNum: "12", index: 17, bold: true },
+      { label: "Evaluasi Akhir (Soal 1–5)", pageNum: "13", index: 18, bold: true },
+      { label: "Evaluasi Akhir (Soal 6–10 & Nilai)", pageNum: "14", index: 19 },
+      { label: "Glosarium & Daftar Pustaka", pageNum: "15", index: 20 },
+      { label: "Sampul Belakang", pageNum: "16", index: 21 }
+    ];
+
+    // =========================================================================
+    // HELPER ORNAMEN HALAMAN (HEADER & FOOTER BERGAYA FLIPBUILDER)
+    // =========================================================================
+    function renderPageFrame(contentHtml, pageNumberText, side) {
+      const footerLabel = side === 'left' ? 'Semester Genap' : 'Kelas V SD/MI';
+      const topSvg = side === 'left'
+        ? `<svg viewBox="0 0 400 48" preserveAspectRatio="none" class="w-full h-9 sm:h-11 block shrink-0">
+            <polygon points="0,0 400,0 400,46 130,10 0,34" fill="#1b5e20"/>
+            <polygon points="0,34 130,10 250,24 125,18" fill="#cddc39"/>
+            <polygon points="0,0 140,0 130,10 0,28" fill="#2e7d32"/>
+           </svg>`
+        : `<svg viewBox="0 0 400 48" preserveAspectRatio="none" class="w-full h-9 sm:h-11 block shrink-0">
+            <polygon points="0,0 400,0 400,34 270,10 0,46" fill="#1b5e20"/>
+            <polygon points="400,34 270,10 150,24 275,18" fill="#cddc39"/>
+            <polygon points="400,0 260,0 270,10 400,28" fill="#2e7d32"/>
+           </svg>`;
+
+      const bottomHtml = `
+        <div class="relative h-11 sm:h-12 shrink-0 flex items-end justify-center overflow-hidden">
+          <svg viewBox="0 0 400 48" preserveAspectRatio="none" class="absolute inset-0 w-full h-full">
+            ${side === 'left'
+              ? `<polygon points="0,12 180,12 140,48 0,48" fill="#69f0ae" opacity="0.65"/>
+                 <polygon points="140,48 400,2 400,48" fill="#fbc02d"/>`
+              : `<polygon points="400,12 220,12 260,48 400,48" fill="#69f0ae" opacity="0.65"/>
+                 <polygon points="260,48 0,2 0,48" fill="#fbc02d"/>`
+            }
+          </svg>
+          <div class="relative z-10 w-full px-5 pb-1.5 flex items-center justify-between">
+            ${side === 'left'
+              ? `<div class="page-num-badge">${pageNumberText}</div>
+                 <span class="font-serif-book italic font-bold text-xs sm:text-sm text-slate-900">${footerLabel}</span>`
+              : `<span class="font-serif-book font-bold text-xs sm:text-sm text-slate-900">${footerLabel}</span>
+                 <div class="page-num-badge">${pageNumberText}</div>`
+            }
+          </div>
+        </div>
+      `;
+
+      return `
+        ${topSvg}
+        <div class="page-scroll flex-1 px-5 sm:px-7 py-2 sm:py-3 text-[13px] sm:text-[13.5px] leading-relaxed text-slate-800">
+          ${contentHtml}
+        </div>
+        ${bottomHtml}
+      `;
+    }
+
+    // =========================================================================
+    // RENDERER KUIS INTERAKTIF
+    // =========================================================================
+    function renderQuizBlock(quizKey, startIdx = 0, endIdx = null, showSubmit = true) {
+      const list = quizzes[quizKey];
+      const sliceEnd = endIdx === null ? list.length : endIdx;
+      const isSubmitted = !!quizSubmitted[quizKey];
+
+      let html = `<div class="space-y-3">`;
+      for (let i = startIdx; i < sliceEnd; i++) {
+        const item = list[i];
+        const qId = `${quizKey}_${i}`;
+        const selected = quizAnswers[qId];
+
+        html += `
+          <div class="bg-white/85 rounded-xl p-3 border border-emerald-200 shadow-sm">
+            <p class="font-semibold text-slate-900 mb-2 text-xs sm:text-[13px]">${i + 1}. ${item.q}</p>
+            <div class="space-y-1.5">
+              ${item.options.map((opt, optIdx) => {
+                const letter = ['A', 'B', 'C', 'D'][optIdx];
+                let btnClass = "bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-700";
+                if (isSubmitted) {
+                  if (optIdx === item.ans) {
+                    btnClass = "bg-emerald-100 border-emerald-600 text-emerald-900 font-semibold";
+                  } else if (selected === optIdx && optIdx !== item.ans) {
+                    btnClass = "bg-rose-100 border-rose-500 text-rose-900";
+                  }
+                } else if (selected === optIdx) {
+                  btnClass = "bg-amber-100 border-amber-500 text-amber-950 font-semibold";
+                }
+                return `
+                  <button onclick="selectAnswer('${quizKey}', ${i}, ${optIdx})"
+                    class="w-full text-left px-2.5 py-1.5 rounded-lg border text-xs transition flex items-start gap-2 ${btnClass}">
+                    <span class="font-bold shrink-0">${letter}.</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isSubmitted && item.exp ? `
+              <div class="mt-2 text-[11.5px] px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border-l-3 border-emerald-600">
+                <strong>Pembahasan:</strong> ${item.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (showSubmit) {
+        if (!isSubmitted) {
+          html += `
+            <button onclick="submitQuiz('${quizKey}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] hover:from-[#2e7d32] hover:to-[#388e3c] text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check-double text-amber-300"></i> Periksa Jawaban & Lihat Skor
+            </button>
+          `;
+        } else {
+          let correct = 0;
+          list.forEach((item, idx) => {
+            if (quizAnswers[`${quizKey}_${idx}`] === item.ans) correct++;
+          });
+          const score = Math.round((correct / list.length) * 100);
+          const passed = score >= 75;
+          html += `
+            <div class="rounded-xl p-3.5 text-center border-2 ${passed ? 'bg-emerald-100 border-emerald-600 text-emerald-950' : 'bg-amber-100 border-amber-500 text-amber-950'}">
+              <p class="text-xs font-semibold uppercase tracking-wider">Hasil Penilaian</p>
+              <p class="text-2xl font-extrabold my-0.5">${score} <span class="text-xs font-medium">(${correct}/${list.length} Benar)</span></p>
+              <p class="text-xs font-medium mb-2.5">${passed ? 'Hebat! Kamu sudah TUNTAS (KKM 75).' : 'Belum tuntas. Yuk baca materi lagi dan coba ulangi!'}</p>
+              <button onclick="resetQuiz('${quizKey}')" class="px-4 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs border border-slate-300 shadow-sm">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Kuis
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    // =========================================================================
+    // DEFINISI 22 HALAMAN E-MODUL (INDEX 0 - 21)
+    // =========================================================================
+    const pages = [
+      // 0: SAMPUL DEPAN (COVER)
+      () => `
+        <div class="h-full flex flex-col justify-between bg-[#2e7d32] relative overflow-hidden">
+          <!-- Bagian Atas Putih Melengkung dengan Ilustrasi SVG Geografi -->
+          <div class="relative bg-gradient-to-b from-[#f4f8ee] to-[#e3eed6] pt-4 pb-6 px-5" style="border-bottom-right-radius: 65% 22%; border-bottom-left-radius: 0;">
+            <!-- Lingkaran Logo Instansi Kanan Atas -->
+            <div class="absolute top-3 right-3 w-16 h-16 rounded-full bg-white shadow-md border-2 border-emerald-700 flex flex-col items-center justify-center text-center p-1 z-10">
+              <i class="fa-solid fa-book-open-reader text-emerald-700 text-lg leading-none"></i>
+              <span class="text-[8.5px] font-extrabold text-emerald-900 mt-1 leading-tight">${schoolBadge}</span>
+              <span class="text-[7px] font-bold text-amber-600">FASE C</span>
+            </div>
+
+            <!-- Ilustrasi SVG Peta Nusantara, Globe & Kompas -->
+            <div class="w-full max-w-[330px] mx-auto pt-2">
+              <svg viewBox="0 0 360 210" class="w-full h-auto drop-shadow-md">
+                <!-- Langit & Laut Lingkaran -->
+                <circle cx="170" cy="105" r="88" fill="#bae6fd" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 4"/>
+                <!-- Garis Lintang & Bujur -->
+                <ellipse cx="170" cy="105" rx="88" ry="30" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.6"/>
+                <line x1="82" y1="105" x2="258" y2="105" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="235" y="101" font-size="8" fill="#dc2626" font-weight="bold">0° Khatulistiwa</text>
+                <!-- Kepulauan Indonesia Sederhana -->
+                <!-- Sumatera -->
+                <path d="M92,88 L112,115 L122,126 L112,130 L85,96 Z" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.5"/>
+                <!-- Jawa -->
+                <path d="M124,132 L166,138 L164,144 L122,138 Z" fill="#43a047" stroke="#1b5e20" stroke-width="1.5"/>
+                <!-- Kalimantan -->
+                <path d="M138,88 L166,85 L174,108 L158,122 L138,116 Z" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.5"/>
+                <!-- Sulawesi -->
+                <path d="M180,95 L198,92 L192,108 L200,122 L188,124 L182,110 Z" fill="#388e3c" stroke="#1b5e20" stroke-width="1.5"/>
+                <!-- Bali & Nusa Tenggara -->
+                <path d="M170,141 L212,143 L210,148 L170,146 Z" fill="#66bb6a" stroke="#1b5e20" stroke-width="1.2"/>
+                <!-- Papua -->
+                <path d="M222,102 L254,114 L252,132 L226,124 L218,112 Z" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.5"/>
+                <!-- Gunung & Pohon Ikonik -->
+                <polygon points="62,155 82,120 102,155" fill="#15803d"/>
+                <polygon points="76,130 82,120 88,130" fill="#fef08a"/>
+                <!-- Kompas di Kiri Atas -->
+                <g transform="translate(52, 54)">
+                  <circle cx="0" cy="0" r="22" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+                  <polygon points="0,-16 5,0 0,16 -5,0" fill="#ef4444"/>
+                  <polygon points="0,16 5,0 0,-16 -5,0" fill="#cbd5e1" opacity="0.4"/>
+                  <text x="-3.5" y="-25" font-size="9" font-weight="bold" fill="#1b5e20">U</text>
+                </g>
+                <!-- Pin Lokasi -->
+                <circle cx="152" cy="105" r="4" fill="#facc15" stroke="#1b5e20" stroke-width="1.5"/>
+                <circle cx="190" cy="108" r="4" fill="#facc15" stroke="#1b5e20" stroke-width="1.5"/>
+                <circle cx="238" cy="118" r="4" fill="#facc15" stroke="#1b5e20" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <!-- Pita Kuning Nama Penyusun -->
+            <div class="mt-1 flex justify-end">
+              <div class="bg-[#fbc02d] text-[#1b5e20] font-extrabold text-[11px] sm:text-xs px-4 py-1.5 shadow-md tracking-wider uppercase rounded-l-md cursor-pointer hover:bg-amber-300 transition" onclick="openAuthorModal()" title="Klik untuk mengubah nama penyusun">
+                ${authorName}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian Bawah Bidang Hijau -->
+          <div class="flex-1 px-6 pt-5 pb-6 flex flex-col justify-between relative">
+            <div class="text-right">
+              <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight italic leading-tight drop-shadow">
+                E-MODUL<br/>GEOGRAFI (IPAS)
+              </h2>
+              <p class="mt-3 text-left text-[11px] sm:text-xs font-bold text-[#fde047] leading-relaxed tracking-wide uppercase">
+                MENGGUNAKAN PENDEKATAN KONTEKSTUAL:<br/>
+                MENGENAL LETAK GEOGRAFIS &amp; KEKAYAAN ALAM INDONESIA
+              </p>
+            </div>
+
+            <!-- Footer Cover -->
+            <div class="flex items-end justify-between mt-4">
+              <div class="text-left">
+                <p class="text-[#fde047] font-extrabold text-sm sm:text-base tracking-wide leading-tight">
+                  SEKOLAH DASAR<br/>/ MADRASAH IBTIDAIYAH
+                </p>
+                <p class="text-emerald-100 text-[11px] mt-1 font-medium">Kurikulum Merdeka • Fase C</p>
+              </div>
+              <!-- Lencana Melengkung Kuning KELAS V -->
+              <div class="bg-[#ffcc66] text-slate-900 font-black px-5 py-4 rounded-tl-[36px] -mr-6 -mb-6 shadow-inner text-center">
+                <span class="block text-xs tracking-widest">KELAS</span>
+                <span class="block text-2xl leading-none mt-0.5">V</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      // 1: KATA PENGANTAR (ii)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base sm:text-lg font-black text-[#1b5e20] mb-4 tracking-wide">KATA PENGANTAR</h2>
+        <div class="space-y-3 text-justify">
+          <p class="indent-6">Puji syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa, atas rahmat dan karunia-Nya sehingga <strong>E-Modul Interaktif Geografi (IPAS) Fase C Kelas V</strong> bertema <em>"Mengenal Letak Geografis dan Kekayaan Alam Indonesia"</em> ini dapat terselesaikan dengan baik.</p>
+          <p class="indent-6">E-Modul ini disusun dengan <strong>pendekatan kontekstual</strong> yang mengaitkan konsep peta, letak geografis, negara maritim-agraris, serta keanekaragaman hayati Indonesia dengan lingkungan kehidupan sehari-hari peserta didik.</p>
+          <p class="indent-6">Dilengkapi dengan ilustrasi visual, panduan video pembelajaran, contoh soal beserta pembahasan, serta latihan interaktif yang dapat langsung dinilai secara otomatis, diharapkan e-modul ini mampu membuat belajar IPAS menjadi lebih menyenangkan dan bermakna.</p>
+          <p class="indent-6">Penulis menyadari bahwa e-modul ini masih memiliki kekurangan. Oleh karena itu, kritik dan saran yang membangun sangat diharapkan demi penyempurnaan di masa mendatang.</p>
+        </div>
+        <div class="mt-8 text-right pr-2">
+          <p class="text-xs font-medium">Indonesia, 2026</p>
+          <p class="mt-6 font-bold text-[#1b5e20]">${authorName}</p>
+        </div>
+      `, 'ii', side),
+
+      // 2: DAFTAR ISI INTERAKTIF (iii)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base sm:text-lg font-black text-[#1b5e20] mb-3 tracking-wide">DAFTAR ISI</h2>
+        <p class="text-[11px] text-center text-emerald-800 bg-emerald-100/80 rounded-lg py-1 px-2 mb-3">
+          <i class="fa-solid fa-hand-pointer mr-1 text-amber-600"></i> Klik judul di bawah untuk langsung menuju halaman!
+        </p>
+        <div class="space-y-1 text-xs sm:text-[12.5px]">
+          ${tocItems.map(item => `
+            <button onclick="goToPage(${item.index})" class="w-full flex items-baseline hover:bg-emerald-200/60 px-1.5 py-0.5 rounded transition text-left group">
+              <span class="${item.bold ? 'font-bold text-[#1b5e20]' : 'text-slate-800'} group-hover:text-emerald-900 whitespace-pre">${item.label}</span>
+              <span class="toc-dots"></span>
+              <span class="font-bold text-emerald-800">${item.pageNum}</span>
+            </button>
+          `).join('')}
+        </div>
+      `, 'iii', side),
+
+      // 3: PETUNJUK PENGGUNAAN (iv)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base font-black text-[#1b5e20] mb-3">PETUNJUK PENGGUNAAN</h2>
+        <p class="mb-3 text-justify">Agar kamu dapat belajar dengan maksimal menggunakan E-Modul Flipbook ini, ikuti petunjuk berikut:</p>
+        <div class="space-y-2.5">
+          <div class="flex gap-2.5 bg-white/80 p-2.5 rounded-xl border border-emerald-200">
+            <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">1</div>
+            <div><strong>Navigasi Halaman:</strong> Gunakan tombol panah kiri <code>&lt;</code> dan kanan <code>&gt;</code> di sisi layar, atau tombol panah pada keyboard.</div>
+          </div>
+          <div class="flex gap-2.5 bg-white/80 p-2.5 rounded-xl border border-emerald-200">
+            <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">2</div>
+            <div><strong>Daftar Isi Cepat:</strong> Klik tombol <em>Daftar Isi</em> di toolbar bawah atau klik langsung judul pada halaman iii.</div>
+          </div>
+          <div class="flex gap-2.5 bg-white/80 p-2.5 rounded-xl border border-emerald-200">
+            <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">3</div>
+            <div><strong>Video Pembelajaran:</strong> Klik kartu <em>Tonton Video</em> di setiap kegiatan untuk menyimak rangkuman visual & tautan video.</div>
+          </div>
+          <div class="flex gap-2.5 bg-white/80 p-2.5 rounded-xl border border-emerald-200">
+            <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">4</div>
+            <div><strong>Latihan &amp; Evaluasi:</strong> Pilih jawaban langsung di layar, lalu tekan <em>Periksa Jawaban</em> untuk melihat skor dan pembahasannya.</div>
+          </div>
+        </div>
+      `, 'iv', side),
+
+      // 4: CAPAIAN & TUJUAN PEMBELAJARAN (v)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base font-black text-[#1b5e20] mb-3">CAPAIAN &amp; TUJUAN PEMBELAJARAN</h2>
+        <div class="bg-emerald-800 text-white p-3 rounded-xl mb-3 shadow-sm">
+          <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">Capaian Pembelajaran (Fase C)</h3>
+          <p class="text-xs leading-relaxed">Peserta didik menggunakan peta konvensional/digital untuk mengenal letak dan kondisi geografis negara Indonesia serta menganalisis pengaruhnya terhadap kehidupan sosial, ekonomi, dan kekayaan alam.</p>
+        </div>
+        <h3 class="font-bold text-[#1b5e20] mb-2 text-xs uppercase tracking-wider">Tujuan Pembelajaran:</h3>
+        <ul class="space-y-2 text-xs sm:text-[13px]">
+          <li class="flex items-start gap-2 bg-white/80 p-2 rounded-lg border-l-4 border-amber-400">
+            <i class="fa-solid fa-compass text-emerald-700 mt-0.5"></i>
+            <span><strong>Kegiatan 1:</strong> Mengidentifikasi komponen peta serta menjelaskan letak geografis, astronomis, dan zona waktu Indonesia.</span>
+          </li>
+          <li class="flex items-start gap-2 bg-white/80 p-2 rounded-lg border-l-4 border-amber-400">
+            <i class="fa-solid fa-ship text-emerald-700 mt-0.5"></i>
+            <span><strong>Kegiatan 2:</strong> Menganalisis karakteristik Indonesia sebagai negara maritim dan agraris beserta pengaruhnya bagi masyarakat.</span>
+          </li>
+          <li class="flex items-start gap-2 bg-white/80 p-2 rounded-lg border-l-4 border-amber-400">
+            <i class="fa-solid fa-leaf text-emerald-700 mt-0.5"></i>
+            <span><strong>Kegiatan 3:</strong> Mengidentifikasi persebaran flora-fauna (Asiatis, Peralihan, Australis), sumber daya alam, dan upaya pelestariannya.</span>
+          </li>
+        </ul>
+      `, 'v', side),
+
+      // 5: LANGKAH BELAJAR & PETUNJUK LATIHAN (vi)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base font-black text-[#1b5e20] mb-3">LANGKAH-LANGKAH BELAJAR</h2>
+        <div class="grid grid-cols-2 gap-2 mb-4 text-xs">
+          <div class="bg-white/85 p-2.5 rounded-xl border border-emerald-200 text-center">
+            <i class="fa-solid fa-book-open text-emerald-700 text-lg mb-1"></i>
+            <p class="font-bold text-emerald-900">1. Amati &amp; Baca</p>
+            <p class="text-[11px] text-slate-600">Pahami materi kontekstual &amp; ilustrasi peta.</p>
+          </div>
+          <div class="bg-white/85 p-2.5 rounded-xl border border-emerald-200 text-center">
+            <i class="fa-solid fa-circle-play text-amber-600 text-lg mb-1"></i>
+            <p class="font-bold text-emerald-900">2. Simak Video</p>
+            <p class="text-[11px] text-slate-600">Perkuat pemahaman lewat video belajar.</p>
+          </div>
+          <div class="bg-white/85 p-2.5 rounded-xl border border-emerald-200 text-center">
+            <i class="fa-solid fa-lightbulb text-emerald-700 text-lg mb-1"></i>
+            <p class="font-bold text-emerald-900">3. Pelajari Contoh</p>
+            <p class="text-[11px] text-slate-600">Cermati contoh soal dan pembahasannya.</p>
+          </div>
+          <div class="bg-white/85 p-2.5 rounded-xl border border-emerald-200 text-center">
+            <i class="fa-solid fa-award text-amber-600 text-lg mb-1"></i>
+            <p class="font-bold text-emerald-900">4. Uji Kemampuan</p>
+            <p class="text-[11px] text-slate-600">Kerjakan latihan &amp; evaluasi akhir.</p>
+          </div>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs">
+          <h3 class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-clipboard-check mr-1"></i> Petunjuk Pengerjaan Latihan:</h3>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Bacalah setiap soal dengan teliti sebelum memilih jawaban.</li>
+            <li>Kriteria Ketuntasan Minimal (KKM) adalah <strong>75</strong>.</li>
+            <li>Jika nilai di bawah 75, tekan tombol <em>Ulangi Kuis</em> setelah membaca ulang materi.</li>
+          </ul>
+        </div>
+      `, 'vi', side),
+
+      // 6: KEGIATAN 1 - MEMBACA PETA (Hal 1)
+      (side) => renderPageFrame(`
+        <div class="bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] text-white px-3.5 py-2 rounded-xl mb-3 shadow">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Kegiatan Belajar 1</span>
+          <h2 class="font-bold text-sm sm:text-base">Membaca Peta &amp; Letak Geografis Indonesia</h2>
+        </div>
+        <p class="mb-2 text-justify">Pernahkah kamu menggunakan peta atau <em>Google Maps</em> saat bepergian? <strong>Peta</strong> adalah gambaran permukaan bumi pada bidang datar yang diperkecil menggunakan skala tertentu.</p>
+        <h3 class="font-bold text-[#1b5e20] text-xs uppercase mt-2 mb-1.5">Komponen-Komponen Utama Peta:</h3>
+        <div class="grid grid-cols-1 gap-1.5 text-xs">
+          <div class="bg-white/80 px-2.5 py-1.5 rounded-lg border-l-4 border-emerald-600"><strong>1. Judul Peta:</strong> Menunjukkan isi atau wilayah yang digambarkan.</div>
+          <div class="bg-white/80 px-2.5 py-1.5 rounded-lg border-l-4 border-emerald-600"><strong>2. Skala Peta:</strong> Perbandingan jarak di peta dengan jarak sebenarnya (misal 1 : 1.000.000).</div>
+          <div class="bg-white/80 px-2.5 py-1.5 rounded-lg border-l-4 border-emerald-600"><strong>3. Arah Mata Angin (Orientasi):</strong> Penunjuk arah Utara (U), Selatan (S), Timur (T), Barat (B).</div>
+          <div class="bg-white/80 px-2.5 py-1.5 rounded-lg border-l-4 border-emerald-600"><strong>4. Simbol &amp; Legenda:</strong> Tanda khusus (gunung, sungai, ibu kota) beserta keterangan artinya.</div>
+          <div class="bg-white/80 px-2.5 py-1.5 rounded-lg border-l-4 border-emerald-600"><strong>5. Garis Astronomis:</strong> Garis lintang (mendatar) dan garis bujur (tegak) penentu posisi.</div>
+        </div>
+      `, '1', side),
+
+      // 7: KEGIATAN 1 - LETAK GEOGRAFIS, ASTRONOMIS & ZONA WAKTU (Hal 2)
+      (side) => renderPageFrame(`
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-2">Letak Geografis &amp; Astronomis Indonesia</h3>
+        <!-- Ilustrasi SVG Peta Posisi Silang & Zona Waktu -->
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2 mb-2.5">
+          <svg viewBox="0 0 360 135" class="w-full h-auto">
+            <rect width="360" height="135" rx="8" fill="#e0f2fe"/>
+            <!-- Garis Zona Waktu -->
+            <line x1="158" y1="5" x2="158" y2="130" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="242" y1="5" x2="242" y2="130" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="65" y="18" font-size="9" font-weight="bold" fill="#0369a1">WIB (UTC+7)</text>
+            <text x="172" y="18" font-size="9" font-weight="bold" fill="#0369a1">WITA (UTC+8)</text>
+            <text x="268" y="18" font-size="9" font-weight="bold" fill="#0369a1">WIT (UTC+9)</text>
+            <!-- Label Benua & Samudra -->
+            <text x="12" y="34" font-size="8" font-weight="bold" fill="#1b5e20">BENUA ASIA</text>
+            <text x="278" y="126" font-size="8" font-weight="bold" fill="#1b5e20">BENUA AUSTRALIA</text>
+            <text x="14" y="124" font-size="8" font-style="italic" fill="#0284c7">Samudra Hindia</text>
+            <text x="265" y="34" font-size="8" font-style="italic" fill="#0284c7">Samudra Pasifik</text>
+            <!-- Pulau-pulau -->
+            <path d="M40,48 L72,82 L82,92 L72,96 L35,58 Z" fill="#2e7d32"/>
+            <path d="M84,98 L138,104 L136,110 L82,104 Z" fill="#43a047"/>
+            <path d="M115,48 L152,46 L156,74 L138,88 L116,80 Z" fill="#2e7d32"/>
+            <path d="M174,56 L194,52 L188,70 L198,86 L184,88 L176,72 Z" fill="#388e3c"/>
+            <path d="M144,106 L210,108 L208,113 L144,111 Z" fill="#66bb6a"/>
+            <path d="M254,64 L318,78 L314,98 L260,88 L248,74 Z" fill="#2e7d32"/>
+          </svg>
+        </div>
+        <ul class="space-y-1.5 text-xs">
+          <li class="bg-white/80 p-2 rounded-lg"><strong>Letak Geografis:</strong> Di antara <strong>2 Benua</strong> (Asia &amp; Australia) dan <strong>2 Samudra</strong> (Hindia &amp; Pasifik).</li>
+          <li class="bg-white/80 p-2 rounded-lg"><strong>Letak Astronomis:</strong> <strong>6°LU – 11°LS</strong> dan <strong>95°BT – 141°BT</strong>. Menyebabkan Indonesia beriklim <strong>tropis</strong> (2 musim: hujan &amp; kemarau).</li>
+          <li class="bg-amber-50 p-2 rounded-lg border border-amber-300"><strong>3 Zona Waktu:</strong> <strong>WIB</strong> (Sumatera, Jawa, Kalbar, Kalteng), <strong>WITA</strong> (Bali, NTB, NTT, Sulawesi, Kalsel, Kaltim, Kaltara), dan <strong>WIT</strong> (Maluku &amp; Papua).</li>
+        </ul>
+      `, '2', side),
+
+      // 8: KEGIATAN 1 - VIDEO 1 & CONTOH SOAL 1 (Hal 3)
+      (side) => renderPageFrame(`
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-2">Video Pembelajaran 1</h3>
+        <div onclick="openVideoModal('video1')" class="cursor-pointer bg-gradient-to-br from-emerald-800 to-green-700 text-white rounded-xl p-3.5 mb-3 shadow-md hover:scale-[1.01] transition flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0 shadow">
+            <i class="fa-solid fa-play text-lg ml-0.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Klik untuk Memutar Panduan</span>
+            <h4 class="font-bold text-xs sm:text-sm leading-snug">Animasi Membaca Peta &amp; Letak Geografis Indonesia</h4>
+            <p class="text-[11px] text-emerald-100 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>Durasi: 05:30</p>
+          </div>
+        </div>
+
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-1.5">Contoh Soal 1 &amp; Pembahasan</h3>
+        <div class="bg-white/90 rounded-xl p-3 border border-emerald-200 space-y-2 text-xs">
+          <p class="font-semibold text-slate-900">Soal: Budi tinggal di Surabaya (WIB) dan menelepon sepupunya di Makassar (WITA) pada pukul 08.00 WIB. Pukul berapakah saat itu di Makassar?</p>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border-l-4 border-emerald-600">
+            <p class="font-bold text-emerald-900 mb-0.5">Pembahasan:</p>
+            <p>WITA lebih cepat <strong>1 jam</strong> daripada WIB. Jadi, 08.00 + 1 jam = <strong>09.00 WITA</strong>.</p>
+          </div>
+        </div>
+      `, '3', side),
+
+      // 9: KEGIATAN 1 - LATIHAN 1 INTERAKTIF (Hal 4)
+      (side) => renderPageFrame(`
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-[#1b5e20] text-sm"><i class="fa-solid fa-pen-ruler text-amber-600 mr-1.5"></i>Latihan 1 Interaktif</h3>
+          <span class="text-[11px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">3 Soal</span>
+        </div>
+        ${renderQuizBlock('latihan1')}
+      `, '4', side),
+
+      // 10: KEGIATAN 2 - NEGARA MARITIM & AGRARIS (Hal 5)
+      (side) => renderPageFrame(`
+        <div class="bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] text-white px-3.5 py-2 rounded-xl mb-3 shadow">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Kegiatan Belajar 2</span>
+          <h2 class="font-bold text-sm sm:text-base">Indonesia sebagai Negara Maritim &amp; Agraris</h2>
+        </div>
+        <div class="space-y-2.5 text-xs sm:text-[13px]">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+            <h3 class="font-bold text-sky-900 mb-1"><i class="fa-solid fa-anchor mr-1.5 text-sky-600"></i>1. Negara Maritim</h3>
+            <p class="text-justify">Indonesia memiliki lebih dari <strong>17.000 pulau</strong> dan sekitar <strong>2/3 wilayahnya berupa lautan</strong>. Ciri negara maritim antara lain memiliki garis pantai yang sangat panjang, kaya biota laut (ikan, terumbu karang, rumput laut), serta menjadi jalur pelayaran dan perdagangan dunia.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <h3 class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-wheat-awn mr-1.5 text-emerald-600"></i>2. Negara Agraris</h3>
+            <p class="text-justify">Sebagian besar penduduk Indonesia bekerja di sektor <strong>pertanian dan perkebunan</strong>. Tanah Indonesia sangat subur karena banyak gunung berapi aktif dan curah hujan cukup sepanjang tahun. Hasil utamanya: padi, jagung, kopi, teh, kelapa sawit, dan rempah-rempah.</p>
+          </div>
+        </div>
+      `, '5', side),
+
+      // 11: KEGIATAN 2 - PENGARUH & VIDEO 2 (Hal 6)
+      (side) => renderPageFrame(`
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-2">Pengaruh bagi Kehidupan Masyarakat</h3>
+        <div class="space-y-2 text-xs mb-3">
+          <div class="bg-white/85 p-2.5 rounded-lg border-l-4 border-sky-500">
+            <strong>Mata Pencaharian:</strong> Penduduk pesisir banyak menjadi nelayan, petambak garam, dan pemandu wisata bahari; penduduk dataran rendah &amp; tinggi banyak bertani dan berkebun.
+          </div>
+          <div class="bg-white/85 p-2.5 rounded-lg border-l-4 border-emerald-600">
+            <strong>Transportasi:</strong> Berkembangnya pelabuhan laut (kapal feri &amp; kapal barang) untuk menghubungkan antarpulau.
+          </div>
+          <div class="bg-white/85 p-2.5 rounded-lg border-l-4 border-amber-500">
+            <strong>Budaya:</strong> Muncul beragam tradisi bahari (seperti Perahu Pinisi dari Sulawesi Selatan) dan tradisi syukuran panen padi.
+          </div>
+        </div>
+
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-1.5">Video Pembelajaran 2</h3>
+        <div onclick="openVideoModal('video2')" class="cursor-pointer bg-gradient-to-br from-sky-800 to-emerald-700 text-white rounded-xl p-3 shadow-md hover:scale-[1.01] transition flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-play text-base ml-0.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase text-amber-300 font-bold">Video 2 • 06:15</span>
+            <h4 class="font-bold text-xs sm:text-sm">Potensi Kelautan &amp; Pertanian Nusantara</h4>
+          </div>
+        </div>
+      `, '6', side),
+
+      // 12: KEGIATAN 2 - CONTOH SOAL 2 & LATIHAN 2 (Hal 7)
+      (side) => renderPageFrame(`
+        <div class="bg-white/90 rounded-xl p-2.5 border border-emerald-200 mb-3 text-xs">
+          <p class="font-bold text-[#1b5e20] mb-0.5">Contoh Soal 2:</p>
+          <p>Mengapa tanah di Pulau Jawa dan Sumatera sangat subur untuk pertanian?</p>
+          <p class="mt-1 text-emerald-900 bg-emerald-50 px-2 py-1 rounded"><strong>Jawab:</strong> Karena banyak terdapat gunung berapi aktif yang menghasilkan abu vulkanik kaya mineral penyubur tanah.</p>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-[#1b5e20] text-sm"><i class="fa-solid fa-pen-ruler text-amber-600 mr-1.5"></i>Latihan 2 Interaktif</h3>
+          <span class="text-[11px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">3 Soal</span>
+        </div>
+        ${renderQuizBlock('latihan2')}
+      `, '7', side),
+
+      // 13: KEGIATAN 3 - FLORA & FAUNA (Hal 8)
+      (side) => renderPageFrame(`
+        <div class="bg-gradient-to-r from-[#1b5e20] to-[#2e7d32] text-white px-3.5 py-2 rounded-xl mb-2.5 shadow">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Kegiatan Belajar 3</span>
+          <h2 class="font-bold text-sm sm:text-base">Kekayaan Alam &amp; Keanekaragaman Hayati</h2>
+        </div>
+        <p class="text-xs mb-2">Persebaran fauna di Indonesia dibagi menjadi 3 wilayah yang dipisahkan oleh <strong>Garis Wallace</strong> dan <strong>Garis Weber</strong>:</p>
+        <div class="space-y-1.5 text-xs">
+          <div class="bg-white/85 p-2 rounded-lg border-l-4 border-emerald-700">
+            <strong class="text-emerald-900">1. Tipe Asiatis (Indonesia Barat):</strong> Sumatera, Jawa, Kalimantan, Bali. Ciri: mamalia besar. Contoh: <em>Harimau Sumatera, Gajah, Badak Bercula Satu, Orangutan</em>.
+          </div>
+          <div class="bg-white/85 p-2 rounded-lg border-l-4 border-amber-500">
+            <strong class="text-amber-900">2. Tipe Peralihan (Indonesia Tengah):</strong> Sulawesi, Maluku, Nusa Tenggara. Ciri: hewan endemik (khas). Contoh: <em>Komodo, Anoa, Babirusa, Burung Maleo</em>.
+          </div>
+          <div class="bg-white/85 p-2 rounded-lg border-l-4 border-sky-600">
+            <strong class="text-sky-900">3. Tipe Australis (Indonesia Timur):</strong> Papua &amp; sekitarnya. Ciri: hewan berkantung &amp; burung berbulu indah. Contoh: <em>Burung Cenderawasih, Kasuari, Kanguru Pohon</em>.
+          </div>
+        </div>
+      `, '8', side),
+
+      // 14: KEGIATAN 3 - SDA & PELESTARIAN (Hal 9)
+      (side) => renderPageFrame(`
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-2">Sumber Daya Alam (SDA) Indonesia</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+          <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+            <p class="font-bold text-emerald-900 mb-1"><i class="fa-solid fa-seedling mr-1"></i>SDA Hayati</p>
+            <p class="text-[11.5px]">Berasal dari makhluk hidup: hutan kayu, rempah-rempah, ikan, hewan ternak.</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
+            <p class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-gem mr-1"></i>SDA Nonhayati</p>
+            <p class="text-[11.5px]">Berasal dari benda tak hidup: minyak bumi, batu bara, emas, nikel, air, sinar matahari.</p>
+          </div>
+        </div>
+        <div class="bg-white/85 p-3 rounded-xl border border-emerald-200 text-xs">
+          <h4 class="font-bold text-[#1b5e20] mb-1.5"><i class="fa-solid fa-hand-holding-heart text-emerald-600 mr-1"></i>Upaya Pelestarian Alam:</h4>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Melakukan <strong>reboisasi</strong> (penanaman kembali hutan gundul).</li>
+            <li>Menerapkan sistem <strong>tebang pilih</strong> dan tidak membakar hutan.</li>
+            <li>Melindungi satwa langka di <strong>Cagar Alam</strong> dan <strong>Suaka Margasatwa</strong>.</li>
+            <li>Menghemat air, listrik, dan mengurangi sampah plastik (3R: <em>Reduce, Reuse, Recycle</em>).</li>
+          </ul>
+        </div>
+      `, '9', side),
+
+      // 15: KEGIATAN 3 - VIDEO 3 & CONTOH SOAL 3 (Hal 10)
+      (side) => renderPageFrame(`
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-2">Video Pembelajaran 3</h3>
+        <div onclick="openVideoModal('video3')" class="cursor-pointer bg-gradient-to-br from-emerald-800 to-teal-700 text-white rounded-xl p-3.5 mb-3 shadow-md hover:scale-[1.01] transition flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-play text-lg ml-0.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Video 3 • 07:00</span>
+            <h4 class="font-bold text-xs sm:text-sm">Persebaran Flora, Fauna &amp; Pelestarian SDA</h4>
+          </div>
+        </div>
+
+        <h3 class="font-bold text-[#1b5e20] text-sm mb-1.5">Contoh Soal 3 &amp; Pembahasan</h3>
+        <div class="bg-white/90 rounded-xl p-3 border border-emerald-200 space-y-2 text-xs">
+          <p class="font-semibold text-slate-900">Soal: Mengapa Komodo disebut sebagai satwa endemik Indonesia?</p>
+          <div class="bg-emerald-50 p-2.5 rounded-lg border-l-4 border-emerald-600">
+            <p class="font-bold text-emerald-900 mb-0.5">Pembahasan:</p>
+            <p>Karena Komodo hanya hidup secara alami di wilayah tertentu saja (Pulau Komodo dan sekitarnya di NTT) dan tidak ditemukan di belahan dunia lain.</p>
+          </div>
+        </div>
+      `, '10', side),
+
+      // 16: KEGIATAN 3 - LATIHAN 3 INTERAKTIF (Hal 11)
+      (side) => renderPageFrame(`
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-[#1b5e20] text-sm"><i class="fa-solid fa-pen-ruler text-amber-600 mr-1.5"></i>Latihan 3 Interaktif</h3>
+          <span class="text-[11px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">3 Soal</span>
+        </div>
+        ${renderQuizBlock('latihan3')}
+      `, '11', side),
+
+      // 17: RANGKUMAN MATERI (Hal 12)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base font-black text-[#1b5e20] mb-3">RANGKUMAN MATERI</h2>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-white/85 p-3 rounded-xl border-l-4 border-emerald-700">
+            <h3 class="font-bold text-emerald-900 mb-1">1. Peta &amp; Letak Indonesia</h3>
+            <p>Indonesia terletak di antara Benua Asia &amp; Australia serta Samudra Hindia &amp; Pasifik (6°LU–11°LS, 95°BT–141°BT), beriklim tropis, dan terbagi menjadi 3 zona waktu: WIB, WITA, dan WIT.</p>
+          </div>
+          <div class="bg-white/85 p-3 rounded-xl border-l-4 border-sky-600">
+            <h3 class="font-bold text-sky-900 mb-1">2. Negara Maritim &amp; Agraris</h3>
+            <p>Lautan yang luas menjadikan Indonesia negara maritim, sedangkan tanah vulkanik yang subur menjadikannya negara agraris yang kaya hasil pertanian.</p>
+          </div>
+          <div class="bg-white/85 p-3 rounded-xl border-l-4 border-amber-500">
+            <h3 class="font-bold text-amber-900 mb-1">3. Keanekaragaman Hayati &amp; SDA</h3>
+            <p>Fauna Indonesia terbagi menjadi tipe Asiatis, Peralihan, dan Australis (dipisahkan Garis Wallace &amp; Weber). Kekayaan SDA hayati maupun nonhayati wajib kita lestarikan bersama.</p>
+          </div>
+        </div>
+      `, '12', side),
+
+      // 18: EVALUASI AKHIR BAGIAN 1 (Soal 1-5) (Hal 13)
+      (side) => renderPageFrame(`
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-[#1b5e20] text-sm"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>Evaluasi Akhir (1–5)</h3>
+          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">Bagian 1</span>
+        </div>
+        ${renderQuizBlock('evaluasi', 0, 5, false)}
+        <p class="text-[11px] text-center text-slate-500 mt-2 italic">Lanjutkan ke halaman 14 untuk soal nomor 6–10 &amp; melihat skor akhir.</p>
+      `, '13', side),
+
+      // 19: EVALUASI AKHIR BAGIAN 2 (Soal 6-10 + Submit) (Hal 14)
+      (side) => renderPageFrame(`
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-[#1b5e20] text-sm"><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i>Evaluasi Akhir (6–10)</h3>
+          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">Bagian 2</span>
+        </div>
+        ${renderQuizBlock('evaluasi', 5, 10, true)}
+      `, '14', side),
+
+      // 20: GLOSARIUM & DAFTAR PUSTAKA (Hal 15)
+      (side) => renderPageFrame(`
+        <h2 class="font-serif-book text-center text-base font-black text-[#1b5e20] mb-2">GLOSARIUM</h2>
+        <div class="bg-white/80 rounded-xl p-2.5 text-xs space-y-1 mb-3 border border-emerald-200">
+          <p><strong>Agraris:</strong> Negara yang sebagian besar penduduknya bermata pencaharian di bidang pertanian.</p>
+          <p><strong>Endemik:</strong> Spesies hewan/tumbuhan yang hanya hidup alami di wilayah tertentu saja.</p>
+          <p><strong>Legenda:</strong> Keterangan arti simbol-simbol yang terdapat pada peta.</p>
+          <p><strong>Maritim:</strong> Negara kepulauan yang memiliki wilayah perairan laut sangat luas.</p>
+          <p><strong>Reboisasi:</strong> Penanaman kembali hutan yang telah gundul.</p>
+        </div>
+
+        <h2 class="font-serif-book text-center text-sm font-black text-[#1b5e20] mb-1.5">DAFTAR PUSTAKA</h2>
+        <ul class="text-[11.5px] space-y-1.5 text-slate-700 list-disc pl-4">
+          <li>Ghaniem, A. F., dkk. (2021). <em>Ilmu Pengetahuan Alam dan Sosial untuk SD Kelas V</em>. Jakarta: Kemendikbudristek.</li>
+          <li>Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi. (2024). <em>Capaian Pembelajaran Fase C IPAS Kurikulum Merdeka</em>.</li>
+          <li>Badan Informasi Geospasial (BIG). <em>Atlas Indonesia untuk Pelajar</em>. Cibinong: BIG.</li>
+        </ul>
+      `, '15', side),
+
+      // 21: SAMPUL BELAKANG
+      () => `
+        <div class="h-full bg-gradient-to-br from-[#1b5e20] via-[#2e7d32] to-[#1b5e20] text-white p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <div class="w-20 h-20 rounded-full bg-white/15 border-2 border-amber-300 flex items-center justify-center mb-4 shadow-lg">
+            <i class="fa-solid fa-earth-asia text-4xl text-amber-300"></i>
+          </div>
+          <h2 class="font-serif-book text-xl font-black tracking-wide mb-2">E-MODUL GEOGRAFI (IPAS)</h2>
+          <p class="text-xs text-emerald-100 max-w-xs leading-relaxed mb-6">
+            "Mengenal letak geografis dan kekayaan alam Indonesia menumbuhkan rasa syukur serta tanggung jawab kita untuk menjaga kelestarian Nusantara."
+          </p>
+          <div class="bg-amber-400 text-emerald-950 font-extrabold text-xs px-5 py-2 rounded-full shadow">
+            FASE C • KELAS V SD / MI
+          </div>
+          <button onclick="goToPage(0)" class="mt-8 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition flex items-center gap-2 border border-white/20">
+            <i class="fa-solid fa-rotate-left"></i> Kembali ke Sampul Depan
+          </button>
+        </div>
+      `
+    ];
+
+    // =========================================================================
+    // LOGIKA RENDERING BUKU (DESKTOP 2 HALAMAN / MOBILE 1 HALAMAN)
+    // =========================================================================
+    function isMobileView() {
+      return window.innerWidth <= 900;
+    }
+
+    function renderBook(direction = null) {
+      const spreadEl = document.getElementById('book-spread');
+      spreadEl.classList.remove('flip-next', 'flip-prev');
+      void spreadEl.offsetWidth; // trigger reflow untuk animasi
+      if (direction === 'next') spreadEl.classList.add('flip-next');
+      if (direction === 'prev') spreadEl.classList.add('flip-prev');
+
+      const mobile = isMobileView();
+      let html = '';
+
+      if (mobile) {
+        const side = currentPage % 2 === 0 ? 'right' : 'left';
+        html = `
+          <div class="book-page ${side === 'left' ? 'page-left' : 'page-right'} w-full max-w-[440px] h-[74vh] min-h-[500px] max-h-[680px]">
+            ${pages[currentPage](side)}
+          </div>
+        `;
+      } else {
+        // Desktop: 2 halaman berdampingan (Spread)
+        // Spread 0: Kiri kosong (meja), Kanan = Sampul (0)
+        // Spread 1: Kiri = 1 (ii), Kanan = 2 (iii), dst.
+        let leftIdx, rightIdx;
+        if (currentPage === 0) {
+          leftIdx = -1;
+          rightIdx = 0;
+        } else if (currentPage === pages.length - 1 && pages.length % 2 === 0) {
+          leftIdx = pages.length - 1;
+          rightIdx = -1;
+        } else {
+          leftIdx = currentPage % 2 === 1 ? currentPage : currentPage - 1;
+          rightIdx = leftIdx + 1 < pages.length ? leftIdx + 1 : -1;
+        }
+
+        html += leftIdx >= 0
+          ? `<div class="book-page page-left w-1/2 max-w-[480px] h-[76vh] min-h-[520px] max-h-[670px]">${pages[leftIdx]('left')}</div>`
+          : `<div class="w-1/2 max-w-[480px] hidden lg:block"></div>`;
+
+        html += rightIdx >= 0
+          ? `<div class="book-page page-right w-1/2 max-w-[480px] h-[76vh] min-h-[520px] max-h-[670px]">${pages[rightIdx]('right')}</div>`
+          : `<div class="w-1/2 max-w-[480px] hidden lg:block"></div>`;
+      }
+
+      spreadEl.innerHTML = html;
+      updateNavigationUI();
+    }
+
+    function updateNavigationUI() {
+      document.getElementById('page-jump-input').value = currentPage + 1;
+      document.getElementById('total-pages-label').textContent = pages.length;
+      document.getElementById('nav-left').disabled = currentPage <= 0;
+      document.getElementById('nav-right').disabled = isMobileView()
+        ? currentPage >= pages.length - 1
+        : currentPage >= pages.length - 1;
+    }
+
+    function nextPage() {
+      if (isMobileView()) {
+        if (currentPage < pages.length - 1) {
+          currentPage++;
+          renderBook('next');
+        }
+      } else {
+        if (currentPage === 0) {
+          currentPage = 1;
+          renderBook('next');
+        } else if (currentPage + 2 < pages.length) {
+          currentPage += 2;
+          renderBook('next');
+        } else if (currentPage < pages.length - 1) {
+          currentPage = pages.length - 1;
+          renderBook('next');
+        }
+      }
+    }
+
+    function prevPage() {
+      if (isMobileView()) {
+        if (currentPage > 0) {
+          currentPage--;
+          renderBook('prev');
+        }
+      } else {
+        if (currentPage === 1) {
+          currentPage = 0;
+          renderBook('prev');
+        } else if (currentPage === pages.length - 1 && pages.length % 2 === 0) {
+          currentPage = pages.length - 3;
+          renderBook('prev');
+        } else if (currentPage >= 2) {
+          currentPage -= 2;
+          renderBook('prev');
+        }
+      }
+    }
+
+    function goToPage(index) {
+      const target = Math.max(0, Math.min(pages.length - 1, index));
+      const dir = target > currentPage ? 'next' : 'prev';
+      currentPage = target;
+      renderBook(dir);
+      const drawer = document.getElementById('toc-drawer');
+      if (!drawer.classList.contains('hidden')) toggleTocDrawer();
+    }
+
+    function jumpFromInput() {
+      const val = parseInt(document.getElementById('page-jump-input').value, 10);
+      if (!isNaN(val) && val >= 1 && val <= pages.length) {
+        goToPage(val - 1);
+      } else {
+        showToast(`Masukkan nomor halaman 1 sampai ${pages.length}`);
+        document.getElementById('page-jump-input').value = currentPage + 1;
+      }
+    }
+
+    // =========================================================================
+    // INTERAKSI KUIS
+    // =========================================================================
+    function selectAnswer(quizKey, qIndex, optIndex) {
+      if (quizSubmitted[quizKey]) return;
+      quizAnswers[`${quizKey}_${qIndex}`] = optIndex;
+      renderBook();
+    }
+
+    function submitQuiz(quizKey) {
+      const list = quizzes[quizKey];
+      let answeredCount = 0;
+      list.forEach((_, idx) => {
+        if (quizAnswers[`${quizKey}_${idx}`] !== undefined) answeredCount++;
+      });
+      if (answeredCount < list.length) {
+        showToast(`Masih ada ${list.length - answeredCount} soal yang belum dijawab!`);
+        return;
+      }
+      quizSubmitted[quizKey] = true;
+      renderBook();
+      showToast("Jawaban berhasil diperiksa!");
+    }
+
+    function resetQuiz(quizKey) {
+      const list = quizzes[quizKey];
+      list.forEach((_, idx) => delete quizAnswers[`${quizKey}_${idx}`]);
+      quizSubmitted[quizKey] = false;
+      renderBook();
+      showToast("Kuis direset. Silakan kerjakan kembali!");
+    }
+
+    // =========================================================================
+    // MODAL VIDEO, DAFTAR ISI CEPAT, ZOOM, FULLSCREEN & EDIT PENYUSUN
+    // =========================================================================
+    function toggleTocDrawer() {
+      const drawer = document.getElementById('toc-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        document.getElementById('toc-drawer-list').innerHTML = tocItems.map(item => `
+          <button onclick="goToPage(${item.index})" class="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-emerald-200/70 transition text-left ${item.bold ? 'font-bold text-emerald-900 bg-white/60' : 'text-slate-700'}">
+            <span class="truncate pr-2">${item.label.trim()}</span>
+            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full shrink-0">${item.pageNum}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function openVideoModal(videoKey) {
+      const v = videos[videoKey];
+      document.getElementById('video-modal-title').textContent = v.title;
+      document.getElementById('video-modal-body').innerHTML = `
+        <div class="bg-slate-900 rounded-xl p-5 text-center text-white relative overflow-hidden">
+          <i class="fa-brands fa-youtube text-5xl text-red-500 mb-2"></i>
+          <h4 class="font-bold text-sm sm:text-base">${v.topic}</h4>
+          <p class="text-xs text-slate-300 mt-1">Durasi Estimasi: ${v.duration}</p>
+          <a href="${v.ytQuery}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm shadow-lg transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Tonton Video di YouTube
+          </a>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5">
+          <p class="font-bold text-emerald-900"><i class="fa-solid fa-list-check mr-1"></i> Poin Penting dalam Video:</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700">
+            ${v.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openAuthorModal() {
+      document.getElementById('input-author-name').value = authorName;
+      document.getElementById('input-school-name').value = schoolBadge;
+      const modal = document.getElementById('author-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthorModal() {
+      const modal = document.getElementById('author-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAuthorInfo() {
+      const newName = document.getElementById('input-author-name').value.trim();
+      const newSchool = document.getElementById('input-school-name').value.trim();
+      if (newName) authorName = newName.toUpperCase();
+      if (newSchool) schoolBadge = newSchool.toUpperCase();
+      closeAuthorModal();
+      renderBook();
+      showToast("Identitas sampul berhasil diperbarui!");
+    }
+
+    function changeZoom(delta) {
+      zoomLevel = Math.max(0.8, Math.min(1.3, +(zoomLevel + delta).toFixed(1)));
+      document.getElementById('book-viewport').style.transform = `scale(${zoomLevel})`;
+      document.getElementById('zoom-label').textContent = `${Math.round(zoomLevel * 100)}%`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        document.getElementById('fs-icon').className = "fa-solid fa-compress text-xs sm:text-sm";
+      } else {
+        document.exitFullscreen().catch(() => {});
+        document.getElementById('fs-icon').className = "fa-solid fa-expand text-xs sm:text-sm";
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    // =========================================================================
+    // EVENT LISTENER KEYBOARD & RESIZE
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    window.addEventListener('resize', () => renderBook());
+
+    // Render awal saat halaman dimuat
+    window.onload = () => renderBook();
+  </script>
 </body>
 </html>
